@@ -737,15 +737,7 @@ instance = font.get_variable_instance_closest_to_coordinates(
 ```python
 """
 Gets the font vendor info reading the achVendID field from the OS/2 table
-and looking it up in the registered vendors list maintained by Microsoft:
-https://learn.microsoft.com/en-us/typography/vendors/
-The id is returned as it is in the font, without the trailing padding.
-It is compared with the registered ids and with the ids written by default
-by font software: a known id matches if it has the same case, or if it is
-equal ignoring the case and only one of the two lists has an id equal
-ignoring the case (eg. "BIRD" is registered and "Bird" is written by
-BirdFont, "PYRS" is both registered and written by FontLab, so "bird"
-and "pyrs" match none).
+and looking it up in the vendors registered by Microsoft.
 If the OS/2 table is not available None is returned.
 
 :returns: A dictionary containing the font vendor info, e.g.
@@ -756,14 +748,8 @@ If the OS/2 table is not available None is returned.
         "url": "http://www.adobe.com/type/",
         "registered": True,
     }
-    "id_is_software_default" is True when the id is the default one
-    written by a font software (eg. "PfEd" by FontForge, "UKWN"),
-    so it doesn't identify the font vendor.
-    "registered" is True when the id is in the registered vendors list.
-    "name" is the registered vendor name, or the software name
-    if the id is not registered and identifies a software,
-    otherwise an empty string.
-    "url" is the registered vendor url, otherwise an empty string.
+    "id_is_software_default" is True if the id is the default
+    written by a font software, eg. "UKWN".
 :rtype: dict or None
 """
 
