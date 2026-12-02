@@ -1,6 +1,6 @@
 import fsutil
 
-from scripts.update_data import update_unicode_data
+from scripts.update_unicode_data import update_unicode_data
 from tests import AbstractTestCase
 
 

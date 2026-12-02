@@ -29,6 +29,7 @@ from fontbro import support as _support
 from fontbro import tables as _tables
 from fontbro import unicode as _unicode
 from fontbro import variable as _variable
+from fontbro import vendor as _vendor
 from fontbro import version as _version
 from fontbro.exceptions import (
     ArgumentError,
@@ -1039,6 +1040,29 @@ class Font:
         return _variable.get_variable_instance_closest_to_coordinates(
             ttfont, coordinates
         )
+
+    def get_vendor(
+        self,
+    ) -> dict[str, Any] | None:
+        """
+        Gets the font vendor info reading the achVendID field from the OS/2 table
+        and looking it up in the vendors registered by Microsoft.
+        If the OS/2 table is not available None is returned.
+
+        :returns: A dictionary containing the font vendor info, e.g.
+            {
+                "id": "ADBE",
+                "id_is_software_default": False,
+                "name": "Adobe",
+                "url": "http://www.adobe.com/type/",
+                "registered": True,
+            }
+            "id_is_software_default" is True if the id is the default
+            written by a font software, eg. "UKWN".
+        :rtype: dict or None
+        """
+        ttfont = self.get_ttfont()
+        return _vendor.get_vendor(ttfont)
 
     def get_version(
         self,

@@ -29,7 +29,7 @@ jobs:
 
       - name: Update data
         run: |
-          python scripts/update_data.py
+          python scripts/update_unicode_data.py
 
       - name: Run pre-commit
         continue-on-error: true
@@ -68,5 +68,57 @@ jobs:
           title: "Update `unicode-blocks.json` and `unicode-scripts.json` data."
           body: |
             Update `unicode-blocks.json` and `unicode-scripts.json` data generated with `fonttools == ${{ steps.fonttools.outputs.version }}` (also updated in `requirements.txt`).
+          author: "Fabio Caccamo [bot] <fabio.caccamo@gmail.com>"
+          committer: "Fabio Caccamo [bot] <fabio.caccamo@gmail.com>"
+
+  vendors:
+    name: Update vendors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install -r requirements-data.txt
+          pip install -r requirements-test.txt
+
+      - name: Update data
+        run: |
+          python scripts/update_vendors_data.py
+
+      - name: Run pre-commit
+        continue-on-error: true
+        run: |
+          pre-commit run --files fontbro/data/vendors.json
+
+      - name: Check data changes
+        id: data
+        run: |
+          if git diff --quiet -- fontbro/data/vendors.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create pull request
+        if: steps.data.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@15733dbdfeedb4f7fdb73d13c6f5ac83b710fab8 # v8.1.2
+        with:
+          token: ${{ secrets.WORKFLOWS_UPDATE_DATA_TOKEN }}
+          add-paths: |
+            fontbro/data/vendors.json
+          branch: update-vendors-data
+          delete-branch: true
+          commit-message: "Update `vendors.json` data."
+          title: "Update `vendors.json` data."
+          body: |
+            Update `vendors.json` data fetched from the registered vendors list maintained by Microsoft: https://learn.microsoft.com/en-us/typography/vendors/
           author: "Fabio Caccamo [bot] <fabio.caccamo@gmail.com>"
           committer: "Fabio Caccamo [bot] <fabio.caccamo@gmail.com>"

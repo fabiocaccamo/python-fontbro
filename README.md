@@ -73,6 +73,7 @@ with open("fonts/MyFont.ttf") as fh:
 -   [`get_variable_instances`](#get_variable_instances)
 -   [`get_variable_instance_by_style_name`](#get_variable_instance_by_style_name)
 -   [`get_variable_instance_closest_to_coordinates`](#get_variable_instance_closest_to_coordinates)
+-   [`get_vendor`](#get_vendor)
 -   [`get_version`](#get_version)
 -   [`get_version_formatted`](#get_version_formatted)
 -   [`get_vertical_metrics`](#get_vertical_metrics)
@@ -730,6 +731,29 @@ If coordinates do not specify some axes, axes default value is used for lookup.
 instance = font.get_variable_instance_closest_to_coordinates(
     coordinates={"wght": 1000, "slnt": 815, "wdth": 775}
 )
+```
+
+#### `get_vendor`
+```python
+"""
+Gets the font vendor info reading the achVendID field from the OS/2 table
+and looking it up in the vendors registered by Microsoft.
+If the OS/2 table is not available None is returned.
+
+:returns: A dictionary containing the font vendor info, e.g.
+    {
+        "id": "ADBE",
+        "id_is_software_default": False,
+        "name": "Adobe",
+        "url": "http://www.adobe.com/type/",
+        "registered": True,
+    }
+    "id_is_software_default" is True if the id is the default
+    written by a font software, eg. "UKWN".
+:rtype: dict or None
+"""
+
+vendor = font.get_vendor()
 ```
 
 #### `get_version`
@@ -1422,6 +1446,16 @@ tox
 
 # or run tests using unittest
 python -m unittest
+```
+
+## Updating data
+The pre-computed data files in `fontbro/data/` are updated monthly by the `Update data` workflow, and can be updated manually:
+```bash
+# unicode blocks and scripts, generated with the installed fonttools version
+python scripts/update_unicode_data.py
+
+# registered vendors, fetched from https://learn.microsoft.com/en-us/typography/vendors/
+python scripts/update_vendors_data.py
 ```
 
 ## License
