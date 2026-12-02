@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.0](https://github.com/fabiocaccamo/python-fontbro/releases/tag/0.36.0) - 2026-12-02
+-   Add `get_vendor` method to get the font vendor info reading the `OS/2` `achVendID` field and looking it up in the vendors registered by Microsoft: `id`, `id_is_software_default` (`True` if the id is the default written by a font software, eg. `UKWN`), `name`, `url` and `registered`.
+-   Add the registered vendors data (`vendors.json`), updated monthly by the `Update data` workflow.
+-   Bump requirements and `pre-commit` hooks.
+
 ## [0.35.0](https://github.com/fabiocaccamo/python-fontbro/releases/tag/0.35.0) - 2026-11-19
 -   Change `get_version` and `get_version_formatted` to return the highest version between `head.fontRevision` and the version name record (name ID 5) when both are read, instead of the name record only as a fallback.
 -   Bump `pillow` requirement.
