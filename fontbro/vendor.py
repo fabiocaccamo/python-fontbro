@@ -86,18 +86,18 @@ def get_vendor(
         vendor_id, registered_vendor["id"]
     ):
         registered_vendor = None
-    software_vendor_id = _SOFTWARE_DEFAULT_VENDOR_IDS_BY_KEY.get(vendor_id_key)
+    software_vendor_id = _SOFTWARE_DEFAULT_VENDOR_IDS_BY_KEY.get(vendor_id_key, "")
     if software_vendor_id and not _is_vendor_id_match(vendor_id, software_vendor_id):
-        software_vendor_id = None
-    software_name = (
-        _SOFTWARE_DEFAULT_VENDOR_NAMES_BY_ID[software_vendor_id]
-        if software_vendor_id
-        else ""
-    )
-    return {
+        software_vendor_id = ""
+    vendor: dict[str, Any] = {
         "id": vendor_id,
-        "id_is_software_default": software_vendor_id is not None,
-        "name": registered_vendor["name"] if registered_vendor else software_name,
-        "url": registered_vendor["url"] if registered_vendor else "",
-        "registered": registered_vendor is not None,
+        "id_is_software_default": bool(software_vendor_id),
+        "name": _SOFTWARE_DEFAULT_VENDOR_NAMES_BY_ID.get(software_vendor_id, ""),
+        "url": "",
+        "registered": False,
     }
+    if registered_vendor:
+        vendor["name"] = registered_vendor["name"]
+        vendor["url"] = registered_vendor["url"]
+        vendor["registered"] = True
+    return vendor
