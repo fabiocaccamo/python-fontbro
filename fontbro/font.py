@@ -29,6 +29,7 @@ from fontbro import support as _support
 from fontbro import tables as _tables
 from fontbro import unicode as _unicode
 from fontbro import variable as _variable
+from fontbro import vendor as _vendor
 from fontbro import version as _version
 from fontbro.exceptions import (
     ArgumentError,
@@ -1039,6 +1040,40 @@ class Font:
         return _variable.get_variable_instance_closest_to_coordinates(
             ttfont, coordinates
         )
+
+    def get_vendor(
+        self,
+    ) -> dict[str, Any] | None:
+        """
+        Gets the font vendor info reading the achVendID field from the OS/2 table
+        and looking it up in the registered vendors list maintained by Microsoft:
+        https://learn.microsoft.com/en-us/typography/vendors/
+        The id is returned as it is in the font, without the trailing padding,
+        the comparison with the known ids ignores the case, unless more known ids
+        differ only by case (eg. "BIRD" registered and "Bird" written by BirdFont),
+        then only the exact case matches.
+        If the OS/2 table is not available None is returned.
+
+        :returns: A dictionary containing the font vendor info, e.g.
+            {
+                "id": "ADBE",
+                "id_is_software_default": False,
+                "name": "Adobe",
+                "url": "http://www.adobe.com/type/",
+                "registered": True,
+            }
+            "id_is_software_default" is True when the id is the default one
+            written by a font software (eg. "PfEd" by FontForge, "UKWN"),
+            so it doesn't identify the font vendor.
+            "registered" is True when the id is in the registered vendors list.
+            "name" is the registered vendor name, or the software name
+            if the id is not registered and identifies a software,
+            otherwise an empty string.
+            "url" is the registered vendor url, otherwise an empty string.
+        :rtype: dict or None
+        """
+        ttfont = self.get_ttfont()
+        return _vendor.get_vendor(ttfont)
 
     def get_version(
         self,
