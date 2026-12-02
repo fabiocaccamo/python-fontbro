@@ -1424,6 +1424,16 @@ tox
 python -m unittest
 ```
 
+## Updating data
+The pre-computed data files in `fontbro/data/` are updated monthly by the `Update data` workflow, and can be updated manually:
+```bash
+# unicode blocks and scripts, generated with the installed fonttools version
+python scripts/update_unicode_data.py
+
+# registered vendors, fetched from https://learn.microsoft.com/en-us/typography/vendors/
+python scripts/update_vendors_data.py
+```
+
 ## License
 Released under [MIT License](LICENSE.txt).
 
