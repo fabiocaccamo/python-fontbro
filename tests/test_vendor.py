@@ -1,13 +1,14 @@
 from unittest import mock
 
 from fontbro import Font, vendor
+from fontbro.utils import read_json
 from tests import AbstractTestCase
 
 FONT_PATH = "/Roboto_Mono/static/RobotoMono-Regular.ttf"
 
 # fake registered vendors, so the tests don't depend on the registry data
 # that is updated monthly (see VendorsDataTestCase for the real data)
-FAKE_VENDORS = (
+FAKE_REGISTERED_VENDORS = (
     {"id": "!666", "name": "Exclamation Vendor", "url": ""},
     {"id": "AB", "name": "AB Vendor", "url": ""},
     {"id": "ADBE", "name": "ADBE Vendor", "url": "https://adbe.test/"},
@@ -35,14 +36,17 @@ class VendorTestCase(AbstractTestCase):
 
     def setUp(self):
         super().setUp()
-        fake_vendors_by_id = {
-            fake_vendor["id"].lower(): fake_vendor for fake_vendor in FAKE_VENDORS
+        fake_registered_vendors_by_key = {
+            fake_registered_vendor["id"].lower(): fake_registered_vendor
+            for fake_registered_vendor in FAKE_REGISTERED_VENDORS
         }
-        vendors_patcher = mock.patch.dict(
-            vendor._VENDORS_BY_ID, fake_vendors_by_id, clear=True
+        registered_vendors_patcher = mock.patch.dict(
+            vendor._REGISTERED_VENDORS_BY_KEY,
+            fake_registered_vendors_by_key,
+            clear=True,
         )
-        vendors_patcher.start()
-        self.addCleanup(vendors_patcher.stop)
+        registered_vendors_patcher.start()
+        self.addCleanup(registered_vendors_patcher.stop)
 
     def _get_font_with_vendor_id(self, vendor_id):
         font = self._get_font(FONT_PATH)
@@ -197,14 +201,16 @@ class VendorTestCase(AbstractTestCase):
                 "registered": True,
             },
         )
+        # "PYRS" is both registered and written by FontLab,
+        # so only the exact case matches
         self._assert_vendor(
             "pyrs",
             {
                 "id": "pyrs",
-                "id_is_software_default": True,
-                "name": "PYRS Vendor",
-                "url": "https://pyrs.test/",
-                "registered": True,
+                "id_is_software_default": False,
+                "name": "",
+                "url": "",
+                "registered": False,
             },
         )
         self._assert_vendor(
@@ -291,15 +297,15 @@ class VendorTestCase(AbstractTestCase):
                     "registered": False,
                 },
             ),
-            # lowercase id of the FontLab default "PYRS"
+            # lowercase id of "PYRS", both registered and written by FontLab
             (
                 "/Roboto_Mono/RobotoMono-Italic-VariableFont_wght.ttf",
                 {
                     "id": "pyrs",
-                    "id_is_software_default": True,
-                    "name": "PYRS Vendor",
-                    "url": "https://pyrs.test/",
-                    "registered": True,
+                    "id_is_software_default": False,
+                    "name": "",
+                    "url": "",
+                    "registered": False,
                 },
             ),
             # AFDKO makeotf default
@@ -330,6 +336,30 @@ class VendorTestCase(AbstractTestCase):
                 with self._get_font(font_path) as font:
                     self.assertEqual(font.get_vendor(), expected_vendor)
 
+    def test_is_vendor_id_match_with_exact_case(self):
+        # the exact case always matches, also when more known ids
+        # are equal ignoring the case ("BIRD" registered, "Bird" by BirdFont)
+        self.assertTrue(vendor._is_vendor_id_match("ADBE", "ADBE"))
+        self.assertTrue(vendor._is_vendor_id_match("Bird", "Bird"))
+        self.assertTrue(vendor._is_vendor_id_match("BIRD", "BIRD"))
+        self.assertTrue(vendor._is_vendor_id_match("PYRS", "PYRS"))
+
+    def test_is_vendor_id_match_ignoring_case_with_single_match(self):
+        # "ADBE" is only registered, "UKWN" is only a software default
+        self.assertTrue(vendor._is_vendor_id_match("adbe", "ADBE"))
+        self.assertTrue(vendor._is_vendor_id_match("ukwn", "UKWN"))
+
+    def test_is_vendor_id_match_ignoring_case_with_more_matches(self):
+        self.assertFalse(vendor._is_vendor_id_match("bird", "BIRD"))
+        self.assertFalse(vendor._is_vendor_id_match("bird", "Bird"))
+        self.assertFalse(vendor._is_vendor_id_match("Bird", "BIRD"))
+        self.assertFalse(vendor._is_vendor_id_match("BIRD", "Bird"))
+        # "PYRS" is both registered and a software default
+        self.assertFalse(vendor._is_vendor_id_match("pyrs", "PYRS"))
+
+    def test_is_vendor_id_match_with_different_id(self):
+        self.assertFalse(vendor._is_vendor_id_match("ADBE", "GOOG"))
+
 
 class VendorsDataTestCase(AbstractTestCase):
     """
@@ -337,9 +367,24 @@ class VendorsDataTestCase(AbstractTestCase):
     the values change with the monthly updates so they are not checked.
     """
 
+    def test_vendors_data_ids_are_unique_ignoring_case(self):
+        # the comparison counts on one id per lowercase key in each list,
+        # an index shorter than its source has lost the ids with the same key
+        self.assertEqual(
+            len(vendor._REGISTERED_VENDORS_BY_KEY),
+            len(read_json("data/vendors.json")),
+        )
+        self.assertEqual(
+            len(vendor._SOFTWARE_DEFAULT_VENDOR_IDS_BY_KEY),
+            len(vendor._SOFTWARE_DEFAULT_VENDOR_NAMES_BY_ID),
+        )
+
     def test_vendors_data(self):
-        self.assertGreaterEqual(len(vendor._VENDORS_BY_ID), 1000)
-        for vendor_id_key, registered_vendor in vendor._VENDORS_BY_ID.items():
+        self.assertGreaterEqual(len(vendor._REGISTERED_VENDORS_BY_KEY), 1000)
+        for (
+            vendor_id_key,
+            registered_vendor,
+        ) in vendor._REGISTERED_VENDORS_BY_KEY.items():
             with self.subTest(vendor_id_key=vendor_id_key):
                 self.assertEqual(
                     sorted(registered_vendor.keys()), ["id", "name", "url"]

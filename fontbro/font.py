@@ -1048,10 +1048,13 @@ class Font:
         Gets the font vendor info reading the achVendID field from the OS/2 table
         and looking it up in the registered vendors list maintained by Microsoft:
         https://learn.microsoft.com/en-us/typography/vendors/
-        The id is returned as it is in the font, without the trailing padding,
-        the comparison with the known ids ignores the case, unless more known ids
-        differ only by case (eg. "BIRD" registered and "Bird" written by BirdFont),
-        then only the exact case matches.
+        The id is returned as it is in the font, without the trailing padding.
+        It is compared with the registered ids and with the ids written by default
+        by font software: a known id matches if it has the same case, or if it is
+        equal ignoring the case and only one of the two lists has an id equal
+        ignoring the case (eg. "BIRD" is registered and "Bird" is written by
+        BirdFont, "PYRS" is both registered and written by FontLab, so "bird"
+        and "pyrs" match none).
         If the OS/2 table is not available None is returned.
 
         :returns: A dictionary containing the font vendor info, e.g.

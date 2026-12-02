@@ -8,7 +8,7 @@ from fontbro.utils import read_json
 
 # registered font vendors list maintained by Microsoft (updated by scripts/update_vendors_data.py):
 # https://learn.microsoft.com/en-us/typography/vendors/
-_VENDORS_BY_ID: dict[str, dict[str, str]] = {
+_REGISTERED_VENDORS_BY_KEY: dict[str, dict[str, str]] = {
     vendor["id"].lower(): vendor for vendor in read_json("data/vendors.json")
 }
 
@@ -39,15 +39,28 @@ _SOFTWARE_DEFAULT_VENDOR_IDS_BY_KEY: dict[str, str] = {
 def _is_vendor_id_match(
     vendor_id: str,
     known_vendor_id: str,
-    known_vendor_ids: set[str],
 ) -> bool:
     """
-    Determines if the known id (empty if missing) matches the given id:
-    it has the same case, or it is the only known id equal to it ignoring the case.
+    Determines if the known id (a registered id or a software default id)
+    matches the given id: it has the same case, or it is equal ignoring the case
+    and only one of the two lists has an id equal ignoring the case.
     """
-    if not known_vendor_id:
+    if vendor_id == known_vendor_id:
+        return True
+    vendor_id_key = vendor_id.lower()
+    if vendor_id_key != known_vendor_id.lower():
         return False
-    return vendor_id == known_vendor_id or len(known_vendor_ids) == 1
+    # each list has at most one id per key, eg. "BIRD" is registered by Magpie
+    # Paper Works and "Bird" is written by BirdFont, "PYRS" is both registered
+    # and written by FontLab, so "bird" and "pyrs" match none
+    ignore_case_matches_count = sum(
+        vendor_id_key in known_vendor_ids_by_key
+        for known_vendor_ids_by_key in (
+            _REGISTERED_VENDORS_BY_KEY,
+            _SOFTWARE_DEFAULT_VENDOR_IDS_BY_KEY,
+        )
+    )
+    return ignore_case_matches_count <= 1
 
 
 def get_vendor(
@@ -68,27 +81,23 @@ def get_vendor(
     # the id is padded with trailing spaces or null bytes
     vendor_id = vendor_id.rstrip(" \x00")
     vendor_id_key = vendor_id.lower()
-    registered_vendor = _VENDORS_BY_ID.get(vendor_id_key, {})
-    registered_vendor_id = registered_vendor.get("id", "")
-    software_vendor_id = _SOFTWARE_DEFAULT_VENDOR_IDS_BY_KEY.get(vendor_id_key, "")
-    # the known ids equal to the given id ignoring the case, when they are more
-    # than one only the exact case matches, eg. for the font ids "Bird", "BIRD"
-    # and "bird": "Bird" is written by BirdFont, "BIRD" is registered by Magpie
-    # Paper Works, "bird" matches none
-    known_vendor_ids = {registered_vendor_id, software_vendor_id} - {""}
-    registered = _is_vendor_id_match(vendor_id, registered_vendor_id, known_vendor_ids)
-    id_is_software_default = _is_vendor_id_match(
-        vendor_id, software_vendor_id, known_vendor_ids
-    )
+    registered_vendor = _REGISTERED_VENDORS_BY_KEY.get(vendor_id_key)
+    if registered_vendor and not _is_vendor_id_match(
+        vendor_id, registered_vendor["id"]
+    ):
+        registered_vendor = None
+    software_vendor_id = _SOFTWARE_DEFAULT_VENDOR_IDS_BY_KEY.get(vendor_id_key)
+    if software_vendor_id and not _is_vendor_id_match(vendor_id, software_vendor_id):
+        software_vendor_id = None
     software_name = (
         _SOFTWARE_DEFAULT_VENDOR_NAMES_BY_ID[software_vendor_id]
-        if id_is_software_default
+        if software_vendor_id
         else ""
     )
     return {
         "id": vendor_id,
-        "id_is_software_default": id_is_software_default,
-        "name": registered_vendor["name"] if registered else software_name,
-        "url": registered_vendor["url"] if registered else "",
-        "registered": registered,
+        "id_is_software_default": software_vendor_id is not None,
+        "name": registered_vendor["name"] if registered_vendor else software_name,
+        "url": registered_vendor["url"] if registered_vendor else "",
+        "registered": registered_vendor is not None,
     }
