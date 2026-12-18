@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.0](https://github.com/fabiocaccamo/python-fontbro/releases/tag/0.37.0) - 2026-12-18
+-   Add `language`, `direction` and `features` options to `get_image`: the language of the text as a BCP 47 tag (eg. `"ur"`, to apply the localized forms of the font), the direction of the text (`ltr`, `rtl` or `ttb`, case-insensitive, detected from the text when not set) and the OpenType features to turn on or off (eg. `["ss01", "-liga"]`). They require the raqm layout engine of Pillow (libraqm and FriBiDi): without it `ArgumentError` is raised, the options are never silently ignored. The lines of a multiline text are aligned to the right when the direction is `rtl`.
+-   Add `get_name_records` method to get all the decodable records of a name, of every platform, encoding and language, in the name table order: `value`, `language` (BCP 47 tag, `""` if unknown), `platform_id`, `encoding_id` and `language_id`.
+-   Bump `imagehash` requirement to `< 6.0.0` (the fingerprints are unchanged).
+-   Bump requirements and `pre-commit` hooks.
+
 ## [0.36.0](https://github.com/fabiocaccamo/python-fontbro/releases/tag/0.36.0) - 2026-12-02
 -   Add `get_vendor` method to get the font vendor info reading the `OS/2` `achVendID` field and looking it up in the vendors registered by Microsoft: `id`, `id_is_software_default` (`True` if the id is the default written by a font software, eg. `UKWN`), `name`, `url` and `registered`.
 -   Add the registered vendors data (`vendors.json`), updated monthly by the `Update data` workflow.
