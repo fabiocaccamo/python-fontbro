@@ -31,11 +31,30 @@ jobs:
         python-version: ${{ matrix.python-version }}
         cache: 'pip'
 
+    # the raqm layout engine of Pillow (bundled in its wheels) loads FriBiDi
+    # from the system, there is no package for Windows (its tests are skipped)
+    - name: Install FriBiDi on Linux
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libfribidi0
+
+    - name: Install FriBiDi on macOS
+      if: runner.os == 'macOS'
+      run: |
+        brew install fribidi
+
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
         pip install -r requirements-test.txt
+
+    # without raqm its tests would be skipped silently
+    - name: Check the raqm layout engine of Pillow
+      if: runner.os != 'Windows'
+      run: |
+        python -c "from PIL import features; assert features.check_feature('raqm'), 'raqm not available'"
 
     - name: Run pre-commit
       run: |

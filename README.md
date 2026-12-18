@@ -351,6 +351,13 @@ glyphs_count = font.get_glyphs_count()
 """
 Gets an image representation of the font rendering
 some text using the given options.
+The language, direction and features options require
+the raqm layout engine of Pillow (libraqm), which also needs
+the FriBiDi library installed on the system.
+The lines of a multiline text are aligned to the right only
+if direction is "rtl", otherwise to the left.
+An empty language, direction or features ("" or [])
+is the same as None.
 
 :param text: The text rendered in the image
 :type text: str
@@ -360,10 +367,39 @@ some text using the given options.
 :type color: tuple
 :param background_color: The background color
 :type background_color: tuple
+:param language: The language of the text as a BCP 47 tag (eg. "ur",
+    "sr-Latn", case-insensitive), it applies the localized forms of the font
+:type language: str or None
+:param direction: The direction of the text ("ltr", "rtl" or "ttb",
+    case-insensitive), if None it is detected from the text
+:type direction: str or None
+:param features: The OpenType features to turn on or off, as a list
+    of feature tags: a tag turns on a feature that is off by default
+    (eg. "ss01", "dlig"), a tag prefixed with "-" turns off a feature
+    that is on by default (eg. "-liga", "-kern"), the other features
+    keep their default state; the tags are case-sensitive, as in the font
+    (the registered features are lowercase)
+:type features: list of str or None
+
+:returns: The image.
+:rtype: PIL.Image
+
+:raises ArgumentError: If language, direction or features are not valid,
+    or if language, direction or features are set and the raqm
+    layout engine of Pillow is not available.
+:raises ValueError: If features has an invalid tag (from Pillow).
 """
 
 img = font.get_image(
     text="Hello!", size=48, color=(0, 0, 0, 255), background_color=(255, 255, 255, 255)
+)
+
+# the stylistic set 1 turned on, the standard ligatures turned off
+img = font.get_image(text="Office", size=48, features=["ss01", "-liga"])
+
+# urdu localized forms, right to left, without the required ligatures
+img = font.get_image(
+    text="لا ۴۶۷", size=48, language="ur", direction="rtl", features=["-rlig"]
 )
 ```
 
