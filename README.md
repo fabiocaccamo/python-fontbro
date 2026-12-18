@@ -53,6 +53,7 @@ with open("fonts/MyFont.ttf") as fh:
 -   [`get_image`](#get_image)
 -   [`get_italic_angle`](#get_italic_angle)
 -   [`get_name`](#get_name)
+-   [`get_name_records`](#get_name_records)
 -   [`get_names`](#get_names)
 -   [`get_style_flag`](#get_style_flag)
 -   [`get_style_flags`](#get_style_flags)
@@ -430,6 +431,32 @@ Gets the name by its identifier from the font name table.
 """
 
 family_name = font.get_name(key=Font.NAME_FAMILY_NAME)
+```
+
+#### `get_name_records`
+```python
+"""
+Gets all the decodable records of the name by its identifier from the
+font name table, of every platform, encoding and language.
+Each record has value, language (BCP 47 tag, "" if unknown),
+platform_id, encoding_id and language_id.
+The records that can't be decoded are skipped, the records
+of an unknown encoding are decoded as ASCII.
+
+:param key: The name id or key (eg. "family_name")
+:type key: int or str
+
+:returns: The name records.
+:rtype: list of dicts
+
+:raises KeyError: if the key is not a valid name key/id
+"""
+
+family_name_records = font.get_name_records(key=Font.NAME_FAMILY_NAME)
+# [{'value': 'DotGothic16', 'language': 'en', 'platform_id': 3,
+#   'encoding_id': 1, 'language_id': 1033},
+#  {'value': 'ドットゴシック16', 'language': 'ja', 'platform_id': 3,
+#   'encoding_id': 1, 'language_id': 1041}]
 ```
 
 #### `get_names`

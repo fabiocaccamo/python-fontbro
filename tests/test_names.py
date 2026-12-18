@@ -1,4 +1,10 @@
+import io
+
+from fontTools.ttLib.tables import _n_a_m_e
+
 from fontbro import Font
+from fontbro.exceptions import ArgumentError
+from fontbro.names import _WINDOWS_LANGUAGES_NOT_IN_FONTTOOLS
 from tests import AbstractTestCase
 
 
@@ -6,6 +12,14 @@ class NamesTestCase(AbstractTestCase):
     """
     Test case for the methods related to the font names.
     """
+
+    def _get_compiled_font(self, font):
+        # setName stores str values, compiling the font encodes each record
+        # to bytes in its own encoding, so reading it back decodes them
+        buffer = io.BytesIO()
+        font.get_ttfont().save(buffer)
+        buffer.seek(0)
+        return Font(buffer)
 
     def test_get_name_by_id(self):
         font = self._get_font("/Roboto_Mono/static/RobotoMono-Regular.ttf")
@@ -297,3 +311,174 @@ class NamesTestCase(AbstractTestCase):
         self.assertIsNone(font.get_name(Font.NAME_FAMILY_NAME))
         self.assertEqual(font.get_names(), {})
         self.assertEqual(font.get_family_name(), "")
+
+    def test_get_name_records(self):
+        font = self._get_font("/DotGothic16/DotGothic16-Regular.ttf")
+        name_records = font.get_name_records(Font.NAME_FAMILY_NAME)
+        self.assertEqual(
+            name_records,
+            [
+                {
+                    "value": "DotGothic16",
+                    "language": "en",
+                    "platform_id": 3,
+                    "encoding_id": 1,
+                    "language_id": 0x409,
+                },
+                {
+                    "value": "ドットゴシック16",
+                    "language": "ja",
+                    "platform_id": 3,
+                    "encoding_id": 1,
+                    "language_id": 0x411,
+                },
+            ],
+        )
+
+    def test_get_name_records_by_id(self):
+        font = self._get_font("/DotGothic16/DotGothic16-Regular.ttf")
+        self.assertEqual(
+            font.get_name_records(1),
+            font.get_name_records(Font.NAME_FAMILY_NAME),
+        )
+
+    def test_get_name_records_with_languages_and_platforms(self):
+        font = self._get_font("/Roboto_Mono/static/RobotoMono-Regular.ttf")
+        name_table = font.get_ttfont()["name"]
+        name_table.removeNames(nameID=1)
+        records = [
+            # windows: arabic (saudi arabia), mapped by fontTools
+            ("روبوتو", 3, 1, 0x0401),
+            # windows: persian, not mapped by fontTools
+            ("روبوتو فارسی", 3, 1, 0x0429),
+            # windows: sindhi (pakistan), not mapped by fontTools
+            ("روبوتو سنڌي", 3, 1, 0x0859),
+            # macintosh: french, mac roman encoding
+            ("Robôto", 1, 0, 1),
+            # macintosh: japanese, mac japanese encoding
+            ("ロボト", 1, 1, 11),
+            # windows: japanese, shift-jis encoding
+            ("ロボト標準", 3, 2, 0x0411),
+            # windows: chinese (taiwan), big5 encoding
+            ("羅博托", 3, 4, 0x0404),
+            # unicode: no language
+            ("Roboto Unicode", 0, 3, 0),
+        ]
+        for value, platform_id, encoding_id, language_id in records:
+            name_table.setName(value, 1, platform_id, encoding_id, language_id)
+        font = self._get_compiled_font(font)
+        for name_record in font.get_ttfont()["name"].names:
+            self.assertIsInstance(name_record.string, bytes)
+        name_records = font.get_name_records(Font.NAME_FAMILY_NAME)
+        name_records_by_value = {
+            name_record["value"]: name_record for name_record in name_records
+        }
+        expected_languages = {
+            "روبوتو": "ar-SA",
+            "روبوتو فارسی": "fa",
+            "روبوتو سنڌي": "sd-Arab",
+            "Robôto": "fr",
+            "ロボト": "ja",
+            "ロボト標準": "ja",
+            "羅博托": "zh-TW",
+            "Roboto Unicode": "",
+        }
+        self.assertEqual(len(name_records), len(records))
+        for value, platform_id, encoding_id, language_id in records:
+            with self.subTest(value=value):
+                self.assertEqual(
+                    name_records_by_value[value],
+                    {
+                        "value": value,
+                        "language": expected_languages[value],
+                        "platform_id": platform_id,
+                        "encoding_id": encoding_id,
+                        "language_id": language_id,
+                    },
+                )
+
+    def test_get_name_records_with_unmapped_language_ids(self):
+        # language ids without a known BCP 47 tag have an empty language:
+        # an unassigned windows id, a windows id pointing to a language tag
+        # record (name table format 1), an unassigned mac id, a unicode id
+        font = self._get_font("/Roboto_Mono/static/RobotoMono-Regular.ttf")
+        name_table = font.get_ttfont()["name"]
+        name_table.removeNames(nameID=1)
+        records = [
+            ("Windows Unassigned", 3, 1, 0x0FFF),
+            ("Windows Language Tag", 3, 1, 0x8000),
+            ("Mac Unassigned", 1, 0, 200),
+            ("Unicode Language", 0, 4, 1),
+        ]
+        for value, platform_id, encoding_id, language_id in records:
+            name_table.setName(value, 1, platform_id, encoding_id, language_id)
+        font = self._get_compiled_font(font)
+        name_records = font.get_name_records(Font.NAME_FAMILY_NAME)
+        self.assertEqual(
+            sorted(name_record["value"] for name_record in name_records),
+            sorted(value for value, _, _, _ in records),
+        )
+        for name_record in name_records:
+            with self.subTest(value=name_record["value"]):
+                self.assertEqual(name_record["language"], "")
+
+    def test_get_name_records_with_macintosh_record(self):
+        font = self._get_font("/issues/issue-0052/Bobbiefreebie.ttf")
+        self.assertEqual(
+            font.get_name_records(Font.NAME_FAMILY_NAME)[0],
+            {
+                "value": "Bobbiefreebie",
+                "language": "en",
+                "platform_id": 1,
+                "encoding_id": 0,
+                "language_id": 0,
+            },
+        )
+
+    def test_get_name_records_with_undecodable_record(self):
+        # an undecodable record is skipped, the other records are read
+        font = self._get_font("/Roboto_Mono/static/RobotoMono-Regular.ttf")
+        name_table = font.get_ttfont()["name"]
+        name_table.setName("روبوتو", 1, 3, 1, 0x0401)
+        # utf-16 string with an odd length (not recoverable by fontTools)
+        name_table.getName(1, 3, 1, 0x0401).string = b"\x06\x31\x06"
+        name_records = font.get_name_records(Font.NAME_FAMILY_NAME)
+        self.assertEqual(
+            [name_record["value"] for name_record in name_records],
+            ["Roboto Mono"],
+        )
+
+    def test_get_name_records_without_records(self):
+        font = self._get_font("/Roboto_Mono/static/RobotoMono-Regular.ttf")
+        self.assertEqual(font.get_name_records(Font.NAME_SAMPLE_TEXT), [])
+        self.assertEqual(font.get_name_records(999999999), [])
+
+    def test_get_name_records_without_name_table(self):
+        font = self._get_font("/Roboto_Mono/static/RobotoMono-Regular.ttf")
+        del font.get_ttfont()["name"]
+        self.assertEqual(font.get_name_records(Font.NAME_FAMILY_NAME), [])
+
+    def test_get_name_records_by_invalid_key(self):
+        font = self._get_font("/Roboto_Mono/static/RobotoMono-Regular.ttf")
+        with self.assertRaises(KeyError):
+            font.get_name_records("invalid_key")
+        with self.assertRaises(ArgumentError):
+            font.get_name_records(font)
+
+    def test_fonttools_languages_maps(self):
+        # the private fontTools maps used to get the name records languages:
+        # this test fails if an update moves or changes them
+        self.assertIsInstance(_n_a_m_e._WINDOWS_LANGUAGES, dict)
+        self.assertIsInstance(_n_a_m_e._MAC_LANGUAGES, dict)
+        self.assertEqual(_n_a_m_e._WINDOWS_LANGUAGES[0x0409], "en")
+        self.assertEqual(_n_a_m_e._WINDOWS_LANGUAGES[0x0401], "ar-SA")
+        self.assertEqual(_n_a_m_e._MAC_LANGUAGES[0], "en")
+        self.assertEqual(_n_a_m_e._MAC_LANGUAGES[11], "ja")
+        # the windows ids added by fontbro, if fontTools maps them too
+        # it must be with the same tag (else the fontTools one is returned)
+        for language_id, language in _WINDOWS_LANGUAGES_NOT_IN_FONTTOOLS.items():
+            with self.subTest(language_id=hex(language_id)):
+                self.assertEqual(
+                    _n_a_m_e._WINDOWS_LANGUAGES.get(language_id, language),
+                    language,
+                )

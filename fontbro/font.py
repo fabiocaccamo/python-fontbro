@@ -675,6 +675,29 @@ class Font:
         ttfont = self.get_ttfont()
         return _names.get_name(ttfont, key)
 
+    def get_name_records(
+        self,
+        key: int | str,
+    ) -> list[dict[str, Any]]:
+        """
+        Gets all the decodable records of the name by its identifier from the
+        font name table, of every platform, encoding and language.
+        Each record has value, language (BCP 47 tag, "" if unknown),
+        platform_id, encoding_id and language_id.
+        The records that can't be decoded are skipped, the records
+        of an unknown encoding are decoded as ASCII.
+
+        :param key: The name id or key (eg. 'family_name')
+        :type key: int or str
+
+        :returns: The name records.
+        :rtype: list of dicts
+
+        :raises KeyError: if the key is not a valid name key/id
+        """
+        ttfont = self.get_ttfont()
+        return _names.get_name_records(ttfont, key)
+
     def get_names(
         self,
     ) -> dict[str, Any]:

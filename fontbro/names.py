@@ -6,6 +6,10 @@ from typing import Any
 from fontTools.misc.encodingTools import getEncoding
 from fontTools.ttLib import TTFont
 
+# private in fontTools, its only maps of the name records language ids to
+# BCP 47 tags (no public equivalent): a test fails if an update moves them
+from fontTools.ttLib.tables._n_a_m_e import _MAC_LANGUAGES, _WINDOWS_LANGUAGES
+
 from fontbro.exceptions import ArgumentError, VariableFontRequiredError
 from fontbro.tables import get_table_or_raise
 from fontbro.utils import concat_names, remove_spaces
@@ -69,12 +73,43 @@ _NAMES: list[dict[str, Any]] = [
 _NAMES_BY_ID: dict[int, dict[str, Any]] = {item["id"]: item for item in _NAMES}
 _NAMES_BY_KEY: dict[str, dict[str, Any]] = {item["key"]: item for item in _NAMES}
 # https://learn.microsoft.com/en-us/typography/opentype/spec/name#platform-ids
+_PLATFORM_ID_UNICODE: int = 0
+_PLATFORM_ID_MACINTOSH: int = 1
+_PLATFORM_ID_WINDOWS: int = 3
 # windows: platform 3, encoding 1 (unicode bmp), language 0x409 (english)
-_NAMES_WIN_IDS: dict[str, Any] = {"platformID": 3, "platEncID": 1, "langID": 0x409}
+_NAMES_WIN_IDS: dict[str, Any] = {
+    "platformID": _PLATFORM_ID_WINDOWS,
+    "platEncID": 1,
+    "langID": 0x409,
+}
 # macintosh: platform 1, encoding 0 (roman), language 0 (english)
-_NAMES_MAC_IDS: dict[str, Any] = {"platformID": 1, "platEncID": 0, "langID": 0x0}
+_NAMES_MAC_IDS: dict[str, Any] = {
+    "platformID": _PLATFORM_ID_MACINTOSH,
+    "platEncID": 0,
+    "langID": 0x0,
+}
 # unicode: platform 0, encoding 3 (unicode bmp), language 0 (no language)
-_NAMES_UNI_IDS: dict[str, Any] = {"platformID": 0, "platEncID": 3, "langID": 0x0}
+_NAMES_UNI_IDS: dict[str, Any] = {
+    "platformID": _PLATFORM_ID_UNICODE,
+    "platEncID": 3,
+    "langID": 0x0,
+}
+
+# some windows language ids missing in the fontTools map, with their BCP 47
+# tags: deliberately partial, only the ids met in real fonts so far
+# https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/
+_WINDOWS_LANGUAGES_NOT_IN_FONTTOOLS: dict[int, str] = {
+    0x0429: "fa",
+    0x0492: "ckb",
+    0x0459: "sd-Deva",
+    0x0859: "sd-Arab",
+    0x0820: "ur-IN",
+}
+# the fontTools tags win if an update adds the missing ids
+_WINDOWS_LANGUAGES_TAGS: dict[int, str] = {
+    **_WINDOWS_LANGUAGES_NOT_IN_FONTTOOLS,
+    **_WINDOWS_LANGUAGES,
+}
 
 
 def _get_name_id(
@@ -140,6 +175,19 @@ def _get_name_records_ids(
     ]
 
 
+def _decode_name_record(
+    name_record: Any,
+) -> str | None:
+    """
+    Decodes the string of the given name record, None if it can't be
+    decoded (eg. an UTF-16 string with an odd length).
+    """
+    try:
+        return str(name_record.toUnicode())
+    except UnicodeDecodeError:
+        return None
+
+
 def get_name(
     ttfont: TTFont,
     key: int | str,
@@ -155,13 +203,64 @@ def get_name(
     # and they can follow different naming conventions (eg. name id 1)
     name_record = name_table.getName(name_id, **_NAMES_WIN_IDS)
     if name_record:
-        try:
-            return str(name_record.toUnicode())
-        except UnicodeDecodeError:
-            pass
+        name_value = _decode_name_record(name_record)
+        if name_value is not None:
+            return name_value
     # fallback to the english (mac) record or to any other decodable record
     name: str | None = name_table.getDebugName(name_id)
     return name
+
+
+def _get_name_record_language(
+    name_record: Any,
+) -> str:
+    """
+    Gets the BCP 47 language tag of the given name record, "" if unknown:
+    the unicode platform records have no language, the windows language ids
+    pointing to the name table language tags (format 1) are not supported.
+    """
+    if name_record.platformID == _PLATFORM_ID_WINDOWS:
+        return _WINDOWS_LANGUAGES_TAGS.get(name_record.langID, "")
+    if name_record.platformID == _PLATFORM_ID_MACINTOSH:
+        return str(_MAC_LANGUAGES.get(name_record.langID, ""))
+    return ""
+
+
+def get_name_records(
+    ttfont: TTFont,
+    key: int | str,
+) -> list[dict[str, Any]]:
+    """
+    Gets all the decodable records of the name by its identifier from the
+    name table of the given font, of every platform, encoding and language,
+    in the name table order. The records that can't be decoded (eg. an UTF-16
+    string with an odd length) are skipped, without failing the others.
+    The records of an unknown encoding (eg. the custom platform) are decoded
+    as ASCII by fontTools, their raw platform and encoding ids tell them apart.
+    It includes the macintosh scripts without a codec in fontTools (eg. Arabic,
+    Hebrew, Thai), so their non-ASCII records are skipped.
+    """
+    name_id = _get_name_id(key)
+    name_table = ttfont.get("name")
+    if not name_table:
+        return []
+    name_records = []
+    for name_record in name_table.names:
+        if name_record.nameID != name_id:
+            continue
+        value = _decode_name_record(name_record)
+        if value is None:
+            continue
+        name_records.append(
+            {
+                "value": value,
+                "language": _get_name_record_language(name_record),
+                "platform_id": name_record.platformID,
+                "encoding_id": name_record.platEncID,
+                "language_id": name_record.langID,
+            }
+        )
+    return name_records
 
 
 def get_names(
