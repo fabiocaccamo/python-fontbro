@@ -39,10 +39,13 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y libfribidi0
 
+    # Pillow looks for libfribidi.dylib in the default library paths and in
+    # /usr/local/lib, Homebrew installs it in /opt/homebrew/lib on arm64
     - name: Install FriBiDi on macOS
       if: runner.os == 'macOS'
       run: |
         brew install fribidi
+        echo "DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix)/lib:/usr/local/lib:/usr/lib" >> "$GITHUB_ENV"
 
     - name: Install dependencies
       run: |
