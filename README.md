@@ -875,7 +875,9 @@ Gets the font vertical metrics.
 :returns: A dictionary containing the following vertical metrics:
     "units_per_em", "y_max", "y_min", "ascent", "descent", "line_gap",
     "typo_ascender", "typo_descender", "typo_line_gap", "cap_height", "x_height",
-    "win_ascent", "win_descent"
+    "win_ascent", "win_descent", "use_typo_metrics" (the USE_TYPO_METRICS
+    flag of OS/2.fsSelection, defined from OS/2 version 4, read as it is,
+    False without the OS/2 table)
 :rtype: dict
 """
 
@@ -1379,7 +1381,9 @@ Sets the vertical metrics.
 :param vertical_metrics: Keyword arguments representing the vertical metrics that can be set:
     "units_per_em", "y_max", "y_min", "ascent", "descent", "line_gap",
     "typo_ascender", "typo_descender", "typo_line_gap", "cap_height", "x_height",
-    "win_ascent", "win_descent"
+    "win_ascent", "win_descent", "use_typo_metrics" (written as it is: the
+    flag is defined from OS/2 version 4, fontTools warns when saving it
+    set on an older table)
 """
 
 font.set_vertical_metrics(

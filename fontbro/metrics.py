@@ -4,6 +4,8 @@ from typing import Any
 
 from fontTools.ttLib import TTFont
 
+from fontbro.flags import get_flag, set_flag
+
 # Vertical Metrics:
 VERTICAL_METRIC_UNITS_PER_EM: str = "units_per_em"
 VERTICAL_METRIC_Y_MAX: str = "y_max"
@@ -18,6 +20,11 @@ VERTICAL_METRIC_CAP_HEIGHT: str = "cap_height"
 VERTICAL_METRIC_X_HEIGHT: str = "x_height"
 VERTICAL_METRIC_WIN_ASCENT: str = "win_ascent"
 VERTICAL_METRIC_WIN_DESCENT: str = "win_descent"
+# the USE_TYPO_METRICS flag of OS/2.fsSelection: when set, the typo metrics
+# are the line metrics of the font, else the hhea (and win) ones
+# https://learn.microsoft.com/en-us/typography/opentype/spec/os2#fsselection
+VERTICAL_METRIC_USE_TYPO_METRICS: str = "use_typo_metrics"
+_USE_TYPO_METRICS_BIT: int = 7
 # fmt: off
 _VERTICAL_METRICS: list[dict[str, Any]] = [
     {"table": "head", "attr": "unitsPerEm", "key": VERTICAL_METRIC_UNITS_PER_EM},
@@ -124,6 +131,10 @@ def get_vertical_metrics(
     for metric in _VERTICAL_METRICS:
         table = ttfont.get(metric["table"])
         metrics[metric["key"]] = getattr(table, metric["attr"], None) if table else None
+    os2 = ttfont.get("OS/2")
+    metrics[VERTICAL_METRIC_USE_TYPO_METRICS] = (
+        get_flag(os2.fsSelection, _USE_TYPO_METRICS_BIT) if os2 else False
+    )
     return metrics
 
 
@@ -139,6 +150,14 @@ def set_vertical_metrics(
             table = ttfont.get(metric["table"])
             if table:
                 setattr(table, metric["attr"], vertical_metrics[metric["key"]])
+    if VERTICAL_METRIC_USE_TYPO_METRICS in vertical_metrics:
+        os2 = ttfont.get("OS/2")
+        if os2:
+            os2.fsSelection = set_flag(
+                os2.fsSelection,
+                _USE_TYPO_METRICS_BIT,
+                vertical_metrics[VERTICAL_METRIC_USE_TYPO_METRICS],
+            )
 
 
 def get_weight(
