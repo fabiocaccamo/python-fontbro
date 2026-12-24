@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.0](https://github.com/fabiocaccamo/python-fontbro/releases/tag/0.38.0) - 2026-12-24
+-   Add `use_typo_metrics` key to `get_vertical_metrics` and `set_vertical_metrics`: the `USE_TYPO_METRICS` flag of `OS/2.fsSelection` (`False` without the `OS/2` table), defined from `OS/2` version 4. Copying the metrics of a font with `set_vertical_metrics(**get_vertical_metrics())` now copies the flag too.
+
 ## [0.37.0](https://github.com/fabiocaccamo/python-fontbro/releases/tag/0.37.0) - 2026-12-18
 -   Add `language`, `direction` and `features` options to `get_image`: the language of the text as a BCP 47 tag (eg. `"ur"`, to apply the localized forms of the font), the direction of the text (`ltr`, `rtl` or `ttb`, case-insensitive, detected from the text when not set) and the OpenType features to turn on or off (eg. `["ss01", "-liga"]`). They require the raqm layout engine of Pillow (libraqm and FriBiDi): without it `ArgumentError` is raised, the options are never silently ignored. The lines of a multiline text are aligned to the right when the direction is `rtl`.
 -   Add `get_name_records` method to get all the decodable records of a name, of every platform, encoding and language, in the name table order: `value`, `language` (BCP 47 tag, `""` if unknown), `platform_id`, `encoding_id` and `language_id`.
