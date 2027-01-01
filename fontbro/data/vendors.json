@@ -510,6 +510,11 @@
         "url": ""
     },
     {
+        "id": "ALFF",
+        "name": "alffonts",
+        "url": ""
+    },
+    {
         "id": "ALFT",
         "name": "Alifinart Studio",
         "url": "https://alifinart.com/"
@@ -842,7 +847,7 @@
     {
         "id": "ATS",
         "name": "Average Type Service",
-        "url": "https://atstype.xyz/"
+        "url": ""
     },
     {
         "id": "ATSM",
@@ -862,7 +867,7 @@
     {
         "id": "AURE",
         "name": "Aure Font Design",
-        "url": "http://www.aurefontdesign.com"
+        "url": ""
     },
     {
         "id": "AUTO",
@@ -1190,6 +1195,11 @@
         "url": ""
     },
     {
+        "id": "BLED",
+        "name": "Bled",
+        "url": "https://bled.org"
+    },
+    {
         "id": "BLF",
         "name": "Bangla Lipikar Font Foundry",
         "url": ""
@@ -1425,6 +1435,11 @@
         "url": ""
     },
     {
+        "id": "BTIG",
+        "name": "BITIGFONTS",
+        "url": "https://bitigfonts.github.io/"
+    },
+    {
         "id": "BTSL",
         "name": "Bauer Types S.L.",
         "url": "https://bauertypes.com/"
@@ -1565,6 +1580,11 @@
         "url": "https://capitalics.wtf/"
     },
     {
+        "id": "CARE",
+        "name": "Caelus Research",
+        "url": "https://caelusresearch.io/"
+    },
+    {
         "id": "CASL",
         "name": "H.W. Caslon & Company Ltd.",
         "url": ""
@@ -1675,6 +1695,11 @@
         "url": "https://chilltype.com"
     },
     {
+        "id": "CHLY",
+        "name": "Chilee Type",
+        "url": ""
+    },
+    {
         "id": "CHRY",
         "name": "Cherry Fonts",
         "url": ""
@@ -1728,6 +1753,11 @@
         "id": "CLT",
         "name": "Collletttivo",
         "url": "http://www.collletttivo.it/"
+    },
+    {
+        "id": "CLVE",
+        "name": "Connor Love",
+        "url": ""
     },
     {
         "id": "CLVR",
@@ -1853,6 +1883,11 @@
         "id": "CR8",
         "name": "CR8 Software Solutions",
         "url": "http://www.cr8software.net"
+    },
+    {
+        "id": "CRLB",
+        "name": "Ilya Khrustalev",
+        "url": "https://crystalab.com/"
     },
     {
         "id": "CROS",
@@ -2190,6 +2225,11 @@
         "url": "https://displaay.net"
     },
     {
+        "id": "DQCU",
+        "name": "Dev Chauhan",
+        "url": ""
+    },
+    {
         "id": "DR",
         "name": "Dmitry Rastvortsev",
         "url": ""
@@ -2515,6 +2555,16 @@
         "url": "https://emtype.net/"
     },
     {
+        "id": "ENIG",
+        "name": "Enigma",
+        "url": "https://enigma.mx"
+    },
+    {
+        "id": "EP",
+        "name": "Epigraph",
+        "url": ""
+    },
+    {
         "id": "EPS",
         "name": "Eliyahu Peretz Simon",
         "url": ""
@@ -2533,6 +2583,11 @@
         "id": "ESAD",
         "name": "X Cic\u00e9ro",
         "url": "https://xcicero.esad-gv.net/"
+    },
+    {
+        "id": "ESCO",
+        "name": "EtudeSecours",
+        "url": "https://www.etudesecours.com"
     },
     {
         "id": "ESD",
@@ -2595,6 +2650,11 @@
         "url": "http://www.evertype.com/"
     },
     {
+        "id": "EXT",
+        "name": "Extratype",
+        "url": "https://www.extratype.com/"
+    },
+    {
         "id": "Egg9",
         "name": "EGG9 font",
         "url": "https://blog.naver.com/egg9font"
@@ -2617,7 +2677,7 @@
     {
         "id": "FAFD",
         "name": "found a foundry",
-        "url": "https://mikeyokei.netlify.app/"
+        "url": "https://foundafoundry.eu/"
     },
     {
         "id": "FAFO",
@@ -2663,6 +2723,11 @@
         "id": "FAT",
         "name": "Fatype",
         "url": "http://www.fatype.com"
+    },
+    {
+        "id": "FATF",
+        "name": "Form & Axis Type Foundry",
+        "url": ""
     },
     {
         "id": "FAUX",
@@ -2847,6 +2912,11 @@
     {
         "id": "FM",
         "name": "FontMo",
+        "url": ""
+    },
+    {
+        "id": "FMBL",
+        "name": "Fimbul Foundry",
         "url": ""
     },
     {
@@ -3058,6 +3128,11 @@
         "id": "FSLF",
         "name": "Fontself",
         "url": "http://www.fontself.com"
+    },
+    {
+        "id": "FSTD",
+        "name": "Filip Star\u00fd Design",
+        "url": "https://filipstarydesign.com"
     },
     {
         "id": "FSTR",
@@ -3278,6 +3353,11 @@
         "id": "GGWA",
         "name": "Grenzg\u00e4nger",
         "url": "https://www.grenz-gaenger.com/"
+    },
+    {
+        "id": "GHDF",
+        "name": "Greenhill Digital Foundry",
+        "url": "https://www.liamnugent.me"
     },
     {
         "id": "GIA",
@@ -3623,6 +3703,11 @@
         "id": "HFJ",
         "name": "Hoefler & Frere-Jones (replaced by H&FJ)",
         "url": ""
+    },
+    {
+        "id": "HFNT",
+        "name": "Hafontia",
+        "url": "https://hafontia.com"
     },
     {
         "id": "HH",
@@ -4367,7 +4452,7 @@
     {
         "id": "KD",
         "name": "Kassymkulov Design",
-        "url": "http://www.kassymkulov.com"
+        "url": ""
     },
     {
         "id": "KDW",
@@ -4398,6 +4483,11 @@
         "id": "KFoF",
         "name": "Kevin Foley Fonts",
         "url": "https://kevinfoleyfonts.com/"
+    },
+    {
+        "id": "KGCL",
+        "name": "\u51ef\u6b4c\u5316\u5b66\u5b9e\u9a8c\u5ba4 (Kai Ge Chemistry Laboratory)",
+        "url": "https://space.bilibili.com/355306388"
     },
     {
         "id": "KGLR",
@@ -5120,6 +5210,11 @@
         "url": "https://markfromberg.com"
     },
     {
+        "id": "MART",
+        "name": "Marton Paulo",
+        "url": "https://martonpaulo.com/"
+    },
+    {
         "id": "MATE",
         "name": "TypeMates",
         "url": "http://www.typemates.de"
@@ -5221,8 +5316,8 @@
     },
     {
         "id": "MDAR",
-        "name": "Muhammad Team Type Foundry",
-        "url": ""
+        "name": "Madar Type Foundry",
+        "url": "https://www.behance.net/madartypefoundry"
     },
     {
         "id": "MDIV",
@@ -5525,6 +5620,11 @@
         "url": ""
     },
     {
+        "id": "MOAY",
+        "name": "Mo Ayouch",
+        "url": "https://www.behance.net/moayouch"
+    },
+    {
         "id": "MODI",
         "name": "Modular Infotech Private Limited.",
         "url": "http://www.modular-infotech.com/"
@@ -5653,6 +5753,11 @@
         "id": "MRMN",
         "name": "M#RM#N FONTS",
         "url": "https://www.marman.mx/"
+    },
+    {
+        "id": "MRRW",
+        "name": "Marrow Technologies Ltd",
+        "url": "https://marrow.id/type"
     },
     {
         "id": "MRSL",
@@ -5835,9 +5940,14 @@
         "url": "https://myntconnect.co/"
     },
     {
+        "id": "MZL",
+        "name": "Mozole Studio",
+        "url": "https://mozole.studio"
+    },
+    {
         "id": "MagD",
         "name": "Magus Digital",
-        "url": "http://www.magusdigital.com"
+        "url": ""
     },
     {
         "id": "Meit",
@@ -6188,6 +6298,11 @@
         "id": "ODSR",
         "name": "Oddsorts",
         "url": "http://www.oddsorts.com"
+    },
+    {
+        "id": "OFFF",
+        "name": "OFFfonts",
+        "url": "https://offfonts.online/"
     },
     {
         "id": "OFTY",
@@ -7380,6 +7495,11 @@
         "url": ""
     },
     {
+        "id": "SNRK",
+        "name": "SANROK",
+        "url": "https://sanrok.studio/"
+    },
+    {
         "id": "SNTR",
         "name": "Sintra Beatz LLC",
         "url": ""
@@ -7463,6 +7583,11 @@
         "id": "SRLT",
         "name": "Sorrel Type",
         "url": "https://sorreltype.com/"
+    },
+    {
+        "id": "SS16",
+        "name": "SS16 Foundry",
+        "url": ""
     },
     {
         "id": "SSA",
@@ -7710,6 +7835,11 @@
         "url": "https://taft.work/"
     },
     {
+        "id": "TAMA",
+        "name": "Tama",
+        "url": ""
+    },
+    {
         "id": "TATY",
         "name": "TAType Foundry",
         "url": "https://tatype.com/"
@@ -7917,7 +8047,7 @@
     {
         "id": "TINY",
         "name": "Tiny Type Co.",
-        "url": "http://www.tinytype.co"
+        "url": ""
     },
     {
         "id": "TIPO",
@@ -7975,6 +8105,11 @@
         "url": "http://www.themicrofoundry.com/"
     },
     {
+        "id": "TMGO",
+        "name": "TamigoType",
+        "url": ""
+    },
+    {
         "id": "TMKL",
         "name": "Timo Klaavo",
         "url": "https://www.timoklaavo.com/"
@@ -7985,6 +8120,11 @@
         "url": "https://www.terminaldesign.ru/"
     },
     {
+        "id": "TMOD",
+        "name": "Tipos Modernos",
+        "url": ""
+    },
+    {
         "id": "TMT",
         "name": "TypeMyType Comm. V.",
         "url": "http://www.typemytype.com"
@@ -7993,6 +8133,11 @@
         "id": "TN",
         "name": "Type Network",
         "url": "https://www.typenetwork.com/"
+    },
+    {
+        "id": "TNAA",
+        "name": "Ten and ArtAI",
+        "url": "https://ten-artai.com/"
     },
     {
         "id": "TNB",
@@ -8065,6 +8210,11 @@
         "url": "http://www.toppan.co.jp/"
     },
     {
+        "id": "TPDN",
+        "name": "TAPER.DESIGN",
+        "url": "https://taper.design/"
+    },
+    {
         "id": "TPDP",
         "name": "Type Department",
         "url": "http://www.typedepartment.de"
@@ -8130,6 +8280,11 @@
         "url": "http://www.traffictype.com"
     },
     {
+        "id": "TRBT",
+        "name": "Turbo",
+        "url": "https://www.turbo.design"
+    },
+    {
         "id": "TREE",
         "name": "Treeflow",
         "url": ""
@@ -8182,7 +8337,7 @@
     {
         "id": "TT",
         "name": "TypeTogether",
-        "url": "http://www.type-together.com"
+        "url": ""
     },
     {
         "id": "TTC",
@@ -8350,6 +8505,11 @@
         "url": "http://www.typetailors.com"
     },
     {
+        "id": "TYUN",
+        "name": "Type Unlimited",
+        "url": "https://typeunlimited.com/"
+    },
+    {
         "id": "Tlab",
         "name": "PYJ&Typolab (\ubc15\uc724\uc815&\ud0c0\uc774\ud3ec\ub7a9)",
         "url": "http://www.tlabfont.com"
@@ -8422,6 +8582,11 @@
     {
         "id": "UNDT",
         "name": "\u00dcNDT",
+        "url": ""
+    },
+    {
+        "id": "UNHD",
+        "name": "Unheard Type",
         "url": ""
     },
     {
@@ -8635,6 +8800,11 @@
         "url": "https://www.viktorzumegen.de/"
     },
     {
+        "id": "WACA",
+        "name": "Wacaksara Type Foundry",
+        "url": "http://www.wacaksara.co/"
+    },
+    {
         "id": "WAFO",
         "name": "Walden Font Co.",
         "url": "http://www.waldenfont.com/"
@@ -8777,6 +8947,11 @@
     {
         "id": "XFC",
         "name": "Xerox Font Services",
+        "url": ""
+    },
+    {
+        "id": "XKFT",
+        "name": "Xiake Font (XKFONT)",
         "url": ""
     },
     {
@@ -9128,6 +9303,11 @@
         "id": "eW",
         "name": "Edgar Walthert",
         "url": "https://ewalthert.com/"
+    },
+    {
+        "id": "fast",
+        "name": "found&scan",
+        "url": "https://foundandscan.ch/"
     },
     {
         "id": "fbf",
